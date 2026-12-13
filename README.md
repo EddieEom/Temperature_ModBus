@@ -1,14 +1,32 @@
-# SIG-5560 실시간 온도 모니터링
+<img width="100%" src="https://raw.githubusercontent.com/EddieEom/EddieEom/7623ac8a4d1613e55ea7992ad1c06f1e0c360a4d/assets/projects/temp.svg" alt="Temperature Monitor">
 
-PT100 온도센서와 SIG-5560을 연결하고, C# WinForms에서 Modbus/TCP로 온도를 읽어 그래프·고온 알람·SQL Server 이력·카카오톡 알림으로 연결한 개인 프로젝트입니다.
+# 산업용 온도 모니터링과 고온 알림
 
-장비 연결을 먼저 확인한 뒤 단건 온도 수신, 주기 수집, 알람 판정, DB 저장, 알림 발송 순서로 구현했습니다. 실제 시험에서는 25.0℃ 수신과 93.6℃ 고온 알람 발생, 작업자 확인, 정상 복귀, 카카오 발송 및 이력 조회를 대조했습니다.
+PT100 센서를 연결한 SIG-5560에서 온도를 읽고, WinForms 그래프와 알람 이력, 카카오톡 알림으로 전달합니다. 계측기 한 대에서 세 건의 고온 알람을 대조했습니다.
 
-## 실장비 시험 화면
+[장비 설정](docs/setup.md) · [실장비 시험](docs/verification.md) · [트러블슈팅](docs/troubleshooting.md)
 
-**TCP 연결 후 PT100 센서에서 25.0℃를 수신한 화면**
+[사용 순서](#사용-순서) · [구현 포인트](#구현-포인트) · [실행 환경](#실행) · [전체 프로젝트 ↗](https://github.com/EddieEom/EddieEom/blob/main/PORTFOLIO.md)
 
 ![TCP 연결 후 PT100 센서에서 25.0℃를 수신한 화면](docs/images/monitoring/normal-reading.png)
+
+## 사용 순서
+
+**알람 한 건을 끝까지 확인하기**
+
+1. [설정 가이드](docs/setup.md)에 따라 장비와 SQL Server를 준비합니다. DB 연결 상태와 계측기 TCP 연결 상태를 각각 확인합니다.
+2. 수신 시각과 온도를 확인한 뒤 [기존 시험 기록](docs/verification.md)에서 19번 알람을 찾습니다. 발생값은 93.6℃, 확인 시각은 16:08:00입니다.
+3. 정상 복귀 시각 16:08:19와 수신 메시지의 발생 시각을 비교합니다. 확인과 정상 복귀 사이에는 19초 차이가 있습니다.
+
+## 구현 포인트
+
+**작업자가 확인하면 알람을 종료해도 될까?**
+
+확인은 사람이 알람을 읽은 시점입니다. 프로그램은 80℃ 이상을 연속 3회 읽으면 고온으로 판정하고, 40℃ 이하를 연속 3회 읽은 뒤 복귀를 기록합니다. 발송 결과도 별도로 남깁니다.
+
+[관련 코드 · MainForm.cs](Temperature_Modbus/MainForm.cs)
+
+## 실장비 시험 화면
 
 <details>
 <summary>연결 준비와 온도 판정</summary>
